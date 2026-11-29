@@ -51,4 +51,6 @@ informed: Преподаватель (О.М. Внук)
 
 ## Дополнительная информация
 
-Затрагивает требования: REQ-FUNC-016, REQ-FUNC-017, REQ-SEC-003. Элемент SDD: `002-composition`, `006-interaction-cleanup` (`TrashAdapter`, `ActionService`).
+Затрагивает требования: REQ-FUNC-016, REQ-FUNC-017, REQ-SEC-003. Элемент SDD: `002-composition`, `005-interaction` (`TrashAdapter`, `ActionService`).
+
+**Связь с динамической моделью UML (ЛР5):** предварительная проверка корзины (`isTrashAvailable`) закреплена бизнес-правилами `BR-03` и `BR-04` (`docs/supplementary-specification.md`) и входит во включаемый прецедент `UC-08 «Проверить безопасность операций над файлами»` (`<<include>>` из `UC-03`). Ветвление при отсутствии корзины на съёмном носителе промоделировано узлом принятия решения на диаграмме активности `activity.puml` и альтернативным фрагментом `alt` между `:ActionService` и `:TrashAdapter` на диаграмме последовательности `sequence.puml` ([ADR-0008](0008-plantuml-behavioral-modeling.md)).
