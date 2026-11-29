@@ -96,11 +96,11 @@
 <!-- table: Заинтересованные стороны и их задачи -->
 | Стейкхолдер | Основные задачи | Где отражено |
 |-------------|-----------------|--------------|
-| Пользователь | Не потерять нужные файлы, быстрый поиск, отзывчивое окно, понятные сценарии работы | 005 – 009, 011, `sdd/use-cases.md` |
+| Пользователь | Не потерять нужные файлы, быстрый поиск, отзывчивое окно, понятные сценарии работы | 005, 007 – 009, 011, `sdd/use-cases.md` |
 | Заказчик (напарник) | Срок, стоимость, приоритет функций, соблюдение ограничений безопасности | Раздел 4, `plan/`, `docs/supplementary-specification.md` |
 | Разработчик (middle) | Понятная структура слоёв, однозначные алгоритмы и состояния потока | 002, 003, 007, 008, 009 |
-| Junior-разработчик | Независимые задачи с чёткими контрактами вызовов и форматами хранения | 002, 004, 005, 006 |
-| Преподаватель | Полнота модели динамического поведения UML, соответствие шаблонам и трассируемость | 005 – 008, 011, приложения Б, В |
+| Junior-разработчик | Независимые задачи с чёткими контрактами вызовов и форматами хранения | 002, 004, 005 |
+| Преподаватель | Полнота модели динамического поведения UML, соответствие шаблонам и трассируемость | 005, 007, 008, 011, раздел 5 |
 
 ### 2.2 Выбранные точки зрения {#22-selected-viewpoints}
 
@@ -111,9 +111,9 @@
 - Композиция (`002`) — разделение на три слоя и диаграмма компонентов;
 - Логическое представление (`003`) — основные структуры данных и классы ядра;
 - Информация (`004`) — форматы файлов настроек, кэша, журнала и сеанса;
-- Взаимодействие (`005`, `006`) — диаграммы последовательности UML 2.5 для поиска и безопасной очистки;
-- Алгоритм и деятельность (`007`) — трёхэтапный поиск и диаграммы активности с дорожками ответственности (`swimlanes`);
-- Динамика состояний (`008`) — диаграмма состояний жизненного цикла сеанса поиска и очистки;
+- Взаимодействие (`005`) — диаграмма последовательности UML 2.5 межобъектного взаимодействия при поиске дубликатов;
+- Алгоритм и деятельность (`007`) — сквозная диаграмма активности поиска и безопасной очистки дубликатов;
+- Динамика состояний (`008`) — диаграмма конечного автомата (`state machine`) жизненного цикла приложения;
 - Параллелизм (`009`) — фоновый поток `QThread`, атомарные флаги паузы и отмены, дросселирование сигналов;
 - Развёртывание и ресурсы (`010`) — портативная поставка, бюджет памяти и дисковых чтений.
 
@@ -235,7 +235,7 @@
 | ADR-0005 | Корзина через QFile::moveToTrash и предварительная проверка тома | Accepted | `005-interaction`, `007-algorithm`; FUNC-016, FUNC-017 |
 | ADR-0006 | Настройки в INI-файле через QSettings | Accepted | `004-information`, `011-use-cases`; FUNC-026, SEC-004 |
 | ADR-0007 | Кэш хэшей в бинарном файле `cache.bin` | Accepted | `004-information`, `005-interaction`, `007-algorithm`; FUNC-022, PERF-003, REL-003 |
-| ADR-0008 | Моделирование динамического поведения на языке UML 2.5 в текстовой нотации PlantUML | Accepted | `005` – `008`, `011-use-cases`; COMP-003, MAINT-001 |
+| ADR-0008 | Моделирование динамического поведения на языке UML 2.5 в текстовой нотации PlantUML | Accepted | `005`, `007`, `008`, `011-use-cases`; COMP-003, MAINT-001 |
 
 ---
 
@@ -269,25 +269,25 @@
 | Требования SRS | Прецеденты | Компоненты | Представления и диаграммы |
 |----------------|------------|------------|---------------------------|
 | REQ-INT-001, REQ-INT-002 | UC-01, UC-03, UC-06, UC-09 | MainWindow | 002 (`components`) |
-| REQ-INT-003, REQ-PERF-001 | UC-01, UC-02 | ScanWorker, ScanPage | 005 (`seq-search`), 008 (`state-scan`), 009 |
-| REQ-INT-004 – REQ-INT-006 | UC-01, UC-03 | Страницы разделов | 002, 007 (`activity-search`) |
-| REQ-FUNC-001 – REQ-FUNC-006 | UC-01 | SearchPage, FileEnumerator | 005 (`seq-search`), 007 (`activity-search`) |
-| REQ-FUNC-007, REQ-PERF-002 | UC-01, UC-07 | DuplicateFinder, HashService | 005 (`seq-search`), 007 (`activity-search`), 008 (`state-scan`) |
-| REQ-FUNC-008 – REQ-FUNC-010 | UC-01, UC-02 | ScanWorker, ScanPage | 005 (`seq-search`), 007 (`activity-search`), 008 (`state-scan`) |
-| REQ-FUNC-011 – REQ-FUNC-013 | UC-03 | ResultsPage, ShellAdapter | 002, 008 (`state-scan`) |
-| REQ-FUNC-014 | UC-04 | AutoSelector | 006 (`seq-cleanup`), 007 (`activity-cleanup`) |
-| REQ-FUNC-015 – REQ-FUNC-020, 027, 028 | UC-03, UC-08 | ActionService, TrashAdapter | 006 (`seq-cleanup`), 007 (`activity-cleanup`), 008 (`state-scan`) |
-| REQ-FUNC-021, REQ-COMP-002 | UC-05 | CsvExporter | 002, 011 (`use-case`) |
-| REQ-FUNC-022, REQ-PERF-003, REQ-REL-003 | UC-07, UC-09 | HashCache | 004, 005 (`seq-search`), 007 (`activity-search`) |
+| REQ-INT-003, REQ-PERF-001 | UC-01, UC-02 | ScanWorker, ScanPage | 005 (`sequence`), 008 (`state`), 009 |
+| REQ-INT-004 – REQ-INT-006 | UC-01, UC-03 | Страницы разделов | 002, 007 (`activity`) |
+| REQ-FUNC-001 – REQ-FUNC-006 | UC-01 | SearchPage, FileEnumerator | 005 (`sequence`), 007 (`activity`) |
+| REQ-FUNC-007, REQ-PERF-002 | UC-01, UC-07 | DuplicateFinder, HashService | 005 (`sequence`), 007 (`activity`), 008 (`state`) |
+| REQ-FUNC-008 – REQ-FUNC-010 | UC-01, UC-02 | ScanWorker, ScanPage | 005 (`sequence`), 007 (`activity`), 008 (`state`) |
+| REQ-FUNC-011 – REQ-FUNC-013 | UC-03 | ResultsPage, ShellAdapter | 002, 008 (`state`) |
+| REQ-FUNC-014 | UC-04 | AutoSelector | 007 (`activity`), 008 (`state`), 011 (`use-case`) |
+| REQ-FUNC-015 – REQ-FUNC-020, 027, 028 | UC-03, UC-08 | ActionService, TrashAdapter | 007 (`activity`), 008 (`state`), 011 (`use-case`) |
+| REQ-FUNC-021, REQ-COMP-002 | UC-05 | CsvExporter | 002, 008 (`state`), 011 (`use-case`) |
+| REQ-FUNC-022, REQ-PERF-003, REQ-REL-003 | UC-07, UC-09 | HashCache | 004, 005 (`sequence`), 007 (`activity`) |
 | REQ-FUNC-023, REQ-FUNC-024 | UC-06, UC-07 | FolderComparer, ComparePage | 002, 011 (`use-case`) |
-| REQ-FUNC-025, REQ-FUNC-026 | UC-09 | SettingsStore, SettingsPage | 004, 011 (`use-case`) |
-| REQ-FUNC-029 | UC-09 | SessionStore | 004, 008 (`state-scan`), 011 (`use-case`) |
-| REQ-PERF-004 | UC-07 | HashService, FileEnumerator | 005 (`seq-search`), 010 |
+| REQ-FUNC-025, REQ-FUNC-026 | UC-09 | SettingsStore, SettingsPage | 004, 008 (`state`), 011 (`use-case`) |
+| REQ-FUNC-029 | UC-09 | SessionStore | 004, 008 (`state`), 011 (`use-case`) |
+| REQ-PERF-004 | UC-07 | HashService, FileEnumerator | 005 (`sequence`), 010 |
 | REQ-SEC-001, REQ-SEC-002, REQ-AVAIL-001 | Все UC | Вся система | 001 |
-| REQ-SEC-003, REQ-REL-001 | UC-03, UC-08 | ActionService | 006 (`seq-cleanup`), 007 (`activity-cleanup`) |
+| REQ-SEC-003, REQ-REL-001 | UC-03, UC-08 | ActionService | 007 (`activity`), 008 (`state`) |
 | REQ-SEC-004 | UC-09 | SettingsStore, HashCache, Logger, SessionStore | 004 |
-| REQ-REL-002 | UC-01, UC-06, UC-07 | FileEnumerator, ScanWorker | 005 (`seq-search`), 007 (`activity-search`) |
-| REQ-OBS-001 | UC-03 | Logger | 004, 006 (`seq-cleanup`), 007 (`activity-cleanup`) |
+| REQ-REL-002 | UC-01, UC-06, UC-07 | FileEnumerator, ScanWorker | 005 (`sequence`), 007 (`activity`) |
+| REQ-OBS-001 | UC-03 | Logger | 004, 007 (`activity`), 008 (`state`) |
 | REQ-COMP-001, REQ-INST-001, REQ-BUILD-001 | — | Сборка и поставка | 010 |
 | REQ-COMP-003, REQ-MAINT-001, REQ-MAINT-002 | — | Документация и архитектура | 002, ADR-0008 |
 
