@@ -1,0 +1,62 @@
+@startuml sequence
+' Диаграмма последовательности системы «Двойник» (ЛР5, UML 2.5)
+mainframe **sd** Поиск_дубликатов
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 13
+hide footbox
+
+participant ":MainWindow" as Win
+participant ":ScanWorker" as SW <<worker>>
+participant ":DuplicateFinder" as DF <<service>>
+participant ":HashCache" as HC <<storage>>
+participant ":HashService" as HS <<service>>
+
+[-> Win : запуститьПоиск(папки)
+activate Win
+
+Win -> Win : проверитьПапки()
+activate Win
+deactivate Win
+
+create SW
+Win --> SW : <<create>>
+
+Win ->> SW : startScan(ScanOptions)
+activate SW
+
+SW -> DF : отборПоРазмеруИ64КБ(файлы)
+activate DF
+DF --> SW : кандидаты
+deactivate DF
+
+SW -> HC : загрузить("cache.bin")
+activate HC
+HC --> SW : таблицаКэша
+deactivate HC
+
+SW -> HS : вычислитьПолныйХэш(путь, 1 МБ)
+activate HS
+HS --> SW : полныйХэш
+deactivate HS
+
+SW -->> Win : <<callback>> обновитьПрогресс(%)
+{start} Win -> Win : отрисовка {10..100 мс}
+{end}
+
+SW -> HC : сохранить("cache.bin")
+activate HC
+HC --> SW : статус
+deactivate HC
+
+SW -->> Win : результатПоиска(группы)
+deactivate SW
+destroy SW
+
+ref over Win, DF : Обработка пропущенных файлов и ошибок чтения
+
+[<-- Win : показатьГруппы()
+deactivate Win
+
+@enduml

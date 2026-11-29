@@ -1,0 +1,44 @@
+@startuml use-case
+' Диаграмма вариантов использования системы «Двойник» (ЛР5, UML 2.5)
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+
+actor "Пользователь" as User
+actor "Файловая система\nОС Windows" as FS
+
+rectangle "Настольное приложение «Двойник»" {
+  usecase "Найти дубликаты\nфайлов" as UC1
+  usecase "Управлять ходом поиска\n(пауза и отмена)" as UC2
+  usecase "Выполнить очистку\nдубликатов" as UC3
+  usecase "Автоматически выбрать\nлишние копии" as UC4
+  usecase "Экспортировать\nотчёт в CSV" as UC5
+  usecase "Сравнить две папки" as UC6
+  usecase "Вычислить и сверить\nхэши файлов" as UC7
+  usecase "Проверить безопасность\nопераций над файлами" as UC8
+  usecase "Управлять настройками\nи сеансом поиска" as UC9
+
+  UC2 ..> UC1 : <<extend>>
+  UC4 ..> UC3 : <<extend>>
+  UC5 ..> UC3 : <<extend>>
+
+  UC1 ..> UC7 : <<include>>
+  UC6 ..> UC7 : <<include>>
+  UC3 ..> UC8 : <<include>>
+}
+
+User --> UC1
+User --> UC6
+User --> UC9
+User --> UC3
+
+UC7 --> FS
+UC9 --> FS
+UC8 --> FS
+UC3 --> FS
+UC5 --> FS
+
+@enduml
