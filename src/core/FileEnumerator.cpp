@@ -8,11 +8,33 @@
 static bool isInsideFolderList(const QString &filePath, const QStringList &folders) {
     const QString cleanFile = QDir::fromNativeSeparators(filePath).toLower();
     for (const QString &folder : folders) {
-        QString cleanFolder = QDir::fromNativeSeparators(folder).toLower();
+        if (folder.trimmed().isEmpty()) {
+            continue;
+        }
+        QString cleanFolder = QDir::fromNativeSeparators(folder.trimmed()).toLower();
         if (!cleanFolder.endsWith('/')) {
             cleanFolder += '/';
         }
         if (cleanFile.startsWith(cleanFolder)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool matchesExtensionFilter(const QFileInfo &info, const QStringList &extensions) {
+    if (extensions.isEmpty()) {
+        return true;
+    }
+    const QString ext = info.suffix().toLower();
+    for (QString item : extensions) {
+        item = item.trimmed().toLower();
+        if (item.startsWith("*.")) {
+            item = item.mid(2);
+        } else if (item.startsWith('.')) {
+            item = item.mid(1);
+        }
+        if (!item.isEmpty() && ext == item) {
             return true;
         }
     }
@@ -57,6 +79,9 @@ QVector<FileEntry> FileEnumerator::enumerate(const ScanOptions &options,
                 skippedFiles.append(canonical + " (отказ в доступе)");
                 continue;
             }
+            if (!matchesExtensionFilter(info, options.extensions)) {
+                continue;
+            }
 
             const qint64 sz = info.size();
             if (sz < options.minSizeBytes) {
@@ -72,6 +97,7 @@ QVector<FileEntry> FileEnumerator::enumerate(const ScanOptions &options,
             entry.path = QDir::toNativeSeparators(canonical);
             entry.size = sz;
             entry.modified = info.lastModified();
+            entry.isProtected = isInsideFolderList(canonical, options.protectedFolders);
             result.append(entry);
         }
     }

@@ -4,7 +4,7 @@
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setApplicationName("Dvoinik");
-    app.setApplicationVersion("0.1");
+    app.setApplicationDisplayName("Двойник");
 
     MainWindow window;
     window.show();

@@ -60,7 +60,6 @@ QVector<DuplicateGroup> DuplicateFinder::buildDuplicateGroups(const QVector<File
         }
     }
 
-    // Сортировка групп по убыванию освобождаемого места
     std::sort(groups.begin(), groups.end(),
               [](const DuplicateGroup &a, const DuplicateGroup &b) {
                   return a.reclaimableBytes() > b.reclaimableBytes();

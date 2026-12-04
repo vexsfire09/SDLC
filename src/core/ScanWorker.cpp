@@ -4,6 +4,7 @@
 #include <QThread>
 #include "core/DuplicateFinder.h"
 #include "core/FileEnumerator.h"
+#include "core/HashCache.h"
 #include "core/HashService.h"
 
 ScanWorker::ScanWorker(QObject *parent)
@@ -85,28 +86,53 @@ void ScanWorker::startScan(const ScanOptions &options) {
         return;
     }
 
-    // Этап 3: расчёт полного криптографического хэша блоками по 1 МБ
+    HashCache cache;
+    const QString cachePath = HashCache::defaultCachePath();
+    if (options.useCache) {
+        cache.load(cachePath);
+    }
+
+    // Этап 3: расчёт полного криптографического хэша (с проверкой cache.bin)
     for (int i = 0; i < stage2.size(); ++i) {
         if (!waitIfPausedOrCancelled()) {
             emit scanCancelled();
             return;
         }
-        bool ok = false;
-        stage2[i].fullHash = HashService::computeFullHash(
-            stage2[i].path, options.useMd5, &m_paused, &m_cancelled, ok);
 
-        if (m_cancelled.loadAcquire() != 0) {
-            emit scanCancelled();
-            return;
+        QByteArray cachedHash;
+        if (options.useCache) {
+            cachedHash = cache.lookup(stage2[i].path, stage2[i].size,
+                                      stage2[i].modified, options.useMd5);
         }
-        if (!ok) {
-            skipped.append(stage2[i].path + " (ошибка чтения при полном хэшировании)");
+
+        if (!cachedHash.isEmpty()) {
+            stage2[i].fullHash = cachedHash;
+        } else {
+            bool ok = false;
+            stage2[i].fullHash = HashService::computeFullHash(
+                stage2[i].path, options.useMd5, &m_paused, &m_cancelled, ok);
+
+            if (m_cancelled.loadAcquire() != 0) {
+                emit scanCancelled();
+                return;
+            }
+            if (!ok) {
+                skipped.append(stage2[i].path + " (ошибка чтения при полном хэшировании)");
+            } else if (options.useCache) {
+                cache.store(stage2[i].path, stage2[i].size,
+                            stage2[i].modified, options.useMd5, stage2[i].fullHash);
+            }
         }
+
         if (uiTimer.elapsed() >= 100) {
             int pct = 50 + (i + 1) * 50 / stage2.size();
             emit progressUpdated(3, pct, stage2[i].path, i + 1);
             uiTimer.restart();
         }
+    }
+
+    if (options.useCache) {
+        cache.save(cachePath);
     }
 
     QVector<DuplicateGroup> groups = DuplicateFinder::buildDuplicateGroups(stage2);
