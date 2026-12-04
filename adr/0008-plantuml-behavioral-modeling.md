@@ -68,4 +68,6 @@ informed: Преподаватель (О.М. Внук)
 
 ## Дополнительная информация
 
-Затрагивает требования: REQ-COMP-003, REQ-MAINT-001. Связанные представления SDD: `005-interaction`, `007-algorithm`, `008-state`, `011-use-cases`. Связанные решения: [ADR-0002](0002-three-stage-duplicate-search.md), [ADR-0003](0003-single-worker-thread.md), [ADR-0005](0005-trash-via-qfile.md), [ADR-0007](0007-binary-file-hash-cache.md).
+Затрагивает требования: REQ-COMP-003, REQ-MAINT-001. Связанные представления SDD: `005-interaction`, `007-algorithm`, `008-state`, `011-use-cases`. Связанные решения: [ADR-0002](0002-three-stage-duplicate-search.md), [ADR-0003](0003-single-worker-thread.md), [ADR-0005](0005-trash-via-qfile.md), [ADR-0007](0007-binary-file-hash-cache.md), [ADR-0009](0009-uml-static-structure-modeling.md).
+
+**Связь со статической моделью UML (ЛР6):** поведенческие диаграммы ЛР5 продолжены и закреплены тремя структурными диаграммами ЛР6 (`class.puml`, `components.puml`, `deployment.puml`) согласно протоколу [ADR-0009](0009-uml-static-structure-modeling.md): все участники `sequence.puml` и состояния `state.puml` отображены на публичные операции и закрытые поля конкретных классов `class.puml`, распределены по внутренним структурам подсистем `components.puml` и упакованы в физические артефакты поставки на `deployment.puml`.
